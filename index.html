@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herry Colour World - 200 Levels</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- हेडर और प्रोग्रेस बार -->
+    <header class="app-header">
+        <div class="brand">
+            <h1>🎨 Herry Colour World</h1>
+            <span id="overall-progress">Completed: 0 / 200</span>
+        </div>
+        <div class="nav-controls">
+            <button id="btn-home" class="btn secondary">🏠 सभी Levels (200)</button>
+        </div>
+    </header>
+
+    <!-- व्यू 1: लेवल सिलेक्शन स्क्रीन -->
+    <main id="level-select-view" class="view active">
+        <div class="category-tabs" id="category-tabs"></div>
+        <div class="levels-grid" id="levels-grid"></div>
+    </main>
+
+    <!-- व्यू 2: कलरिंग कैनवास स्क्रीन -->
+    <main id="coloring-view" class="view">
+        <div class="workspace">
+            
+            <!-- बायां पैनल: Reference Image और कलर पैलेट -->
+            <aside class="sidebar-left">
+                <div class="level-info">
+                    <h2 id="current-level-title">Level 1</h2>
+                    <span id="current-category-badge" class="badge">Animals World</span>
+                </div>
+
+                <!-- A. Small Reference Image -->
+                <div class="reference-card">
+                    <h3>📌 Reference Image (उदाहरण)</h3>
+                    <div id="reference-svg-container" class="ref-box"></div>
+                    <p class="hint">इस चित्र को देखकर बड़े चित्र में रंग भरें।</p>
+                </div>
+
+                <!-- Automatic Colour Palette -->
+                <div class="palette-card">
+                    <h3>🎨 Colour Palette</h3>
+                    <div id="color-palette" class="palette-grid"></div>
+                    <div class="custom-color-row">
+                        <label for="custom-color-picker">अन्य रंग चुनें:</label>
+                        <input type="color" id="custom-color-picker" value="#FF5722">
+                    </div>
+                </div>
+            </aside>
+
+            <!-- केंद्र पैनल: B. Large Coloring Image & Brush Layer -->
+            <section class="canvas-area">
+                <div class="toolbar">
+                    <button id="tool-fill" class="tool-btn active" title="Tap to Fill">🪣 Fill (टैप)</button>
+                    <button id="tool-brush" class="tool-btn" title="Freehand Brush">🖌️ Brush</button>
+                    <input type="range" id="brush-size" min="3" max="25" value="8" title="Brush Size">
+                    <button id="btn-undo" class="tool-btn" title="Undo">↩️ Undo</button>
+                    <button id="btn-redo" class="tool-btn" title="Redo">↪️ Redo</button>
+                    <button id="btn-reset" class="tool-btn danger" title="Reset">🔄 Reset</button>
+                </div>
+
+                <div class="drawing-board" id="drawing-board">
+                    <!-- यहाँ मुख्य SVG और Brush Canvas रेंडर होंगे -->
+                    <div id="main-svg-container"></div>
+                    <canvas id="brush-canvas" width="500" height="500"></canvas>
+                </div>
+
+                <div class="bottom-actions">
+                    <button id="btn-prev-level" class="btn secondary">⬅️ पिछला Level</button>
+                    <button id="btn-save" class="btn success">💾 Save Progress</button>
+                    <button id="btn-download" class="btn primary">📥 PNG Download</button>
+                    <button id="btn-next-level" class="btn secondary">अगला Level ➡️</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="toast" class="toast">Saved!</div>
+    <script src="app.js"></script>
+</body>
+</html>
+:root {
+    --primary: #FF6B6B;
+    --secondary: #4ECDC4;
+    --accent: #FFE66D;
+    --dark: #2C3E50;
+    --light: #F7F9FC;
+    --white: #FFFFFF;
+    --border: #E0E6ED;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+}
+
+/* Header */
+.app-header {
+    background: var(--white);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand h1 {
+    font-size: 1.5rem;
+    color: var(--primary);
+}
+
+#overall-progress {
+    background: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* Views */
+.view {
+    display: none;
+    padding: 20px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.view.active {
+    display: block;
+}
+
+/* Category Tabs */
+.category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+}
+
+.cat-tab {
+    padding: 10px 16px;
+    border: 2px solid var(--border);
+    background: var(--white);
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.cat-tab.active, .cat-tab:hover {
+    background: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+}
+
+/* Levels Grid */
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+}
+
+.level-card {
+    background: var(--white);
+    border-radius: 15px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+    position: relative;
+}
+
+.level-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    border-color: var(--secondary);
+}
+
+.level-card.completed {
+    border-color: #2ECC71;
+    background: #F0FFF4;
+}
+
+.level-card .thumb {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 8px;
+}
+
+.level-card .lvl-num {
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+.level-card .lvl-name {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 2px;
+}
+
+.status-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 1rem;
+}
+
+/* Coloring Workspace */
+.workspace {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sidebar-left {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.level-info, .reference-card, .palette-card {
+    background: var(--white);
+    padding: 16px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.badge {
+    display: inline-block;
+    background: var(--secondary);
+    color: var(--white);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-top: 5px;
+}
+
+.ref-box {
+    width: 180px;
+    height: 180px;
+    margin: 10px auto;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 5px;
+    background: #fff;
+}
+
+.hint {
+    font-size: 0.8rem;
+    color: #777;
+    text-align: center;
+}
+
+/* Palette */
+.palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.color-swatch {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 3px solid #ddd;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.color-swatch.active {
+    transform: scale(1.18);
+    border-color: var(--dark);
+    box-shadow: 0 0 8px rgba(0,0,0,0.3);
+}
+
+.custom-color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+/* Canvas Area */
+.canvas-area {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    justify-content: center;
+    align-items: center;
+}
+
+.tool-btn {
+    padding: 8px 14px;
+    border: 2px solid var(--border);
+    background: var(--light);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.tool-btn.active {
+    background: var(--secondary);
+    color: var(--white);
+    border-color: var(--secondary);
+}
+
+.tool-btn.danger:hover {
+    background: #FF4757;
+    color: white;
+    border-color: #FF4757;
+}
+
+.drawing-board {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 1 / 1;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    background: #FFFFFF;
+    overflow: hidden;
+    touch-action: none;
+}
+
+#main-svg-container, #main-svg-container svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#brush-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Fill मोड में नीचे के SVG पर क्लिक जाने दें */
+}
+
+#brush-canvas.active-brush {
+    pointer-events: auto;
+    cursor: crosshair;
+}
+
+/* Buttons */
+.bottom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+    justify-content: center;
+}
+
+.btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: opacity 0.2s;
+}
+
+.btn:hover { opacity: 0.9; }
+.btn.primary { background: var(--primary); color: white; }
+.btn.secondary { background: #E2E8F0; color: var(--dark); }
+.btn.success { background: #2ECC71; color: white; }
+
+/* SVG Interactive Regions */
+.colorable {
+    cursor: pointer;
+    transition: filter 0.1s;
+}
+.colorable:hover {
+    filter: brightness(0.95);
+}
+
+/* Toast Notification */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--dark);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 999;
+}
+.toast.show { opacity: 1; }
+// ==========================================
+// 1. 200 UNIQUE LEVELS METADATA DEFINITION
+// ==========================================
+const CATEGORIES = [
+    { id: 'animals', name: '1. Animals World', count: 30, items: [
+        'Winter Kitten with Snowball', 'Snowy Cat Playing', 'Happy Puppy with Bone', 'Cute Bunny with Carrot', 'Little Bear Cub',
+        'Baby Elephant', 'Playful Monkey', 'Spotty Giraffe', 'Little Lion Cub', 'Striped Tiger Cub',
+        'Fluffy Sheep', 'Happy Piglet', 'Cute Cow Calf', 'Forest Fox', 'Sleepy Koala',
+        'Bamboo Panda', 'Little Squirrel', 'Prickly Hedgehog', 'Hopping Kangaroo', 'Striped Zebra',
+        'Cute Hippo', 'Baby Rhino', 'Friendly Deer', 'Spotted Cheetah', 'Little Raccoon',
+        'Fluffy Llama', 'Cute Hamster', 'Playful Otter', 'Little Mouse with Cheese', 'Baby Goat'
+    ]},
+    { id: 'birds', name: '2. Birds World', count: 20, items: [
+        'Wise Little Owl', 'Cute Penguin with Scarf', 'Fluffy Duckling', 'Proud Peacock', 'Tropical Parrot',
+        'Little Sparrow', 'Graceful Swan', 'Pink Flamingo', 'Cheerful Robin', 'Toucan Bird',
+        'Little Chick', 'Pigeon with Letter', 'Woodpecker', 'Baby Eagle', 'Pelican',
+        'Hummingbird', 'Blue Jay', 'Cute Crow', 'Rooster', 'Kingfisher'
+    ]},
+    { id: 'sea', name: '3. Sea Animals', count: 20, items: [
+        'Happy Dolphin', 'Cute Octopus', 'Smiling Whale', 'Baby Sea Turtle', 'Clownfish',
+        'Little Seahorse', 'Starfish', 'Friendly Crab', 'Jellyfish', 'Baby Shark',
+        'Pufferfish', 'Cute Seal', 'Walrus', 'Narwhal Unicorn Whale', 'Lobster',
+        'Manta Ray', 'Goldfish in Bowl', 'Oyster with Pearl', 'Squid', 'Hermit Crab'
+    ]},
+    { id: 'cartoon', name: '4. Cartoon Characters', count: 20, items: [
+        'Little Astronaut', 'Cute Robot', 'Super Kid Hero', 'Friendly Monster', 'Little Princess',
+        'Brave Knight', 'Cute Witch with Hat', 'Pirate Kid', 'Chef Bear', 'Painter Cat',
+        'Cowboy Kid', 'Little Ninja', 'Space Alien', 'Mermaid Girl', 'Fairy with Wand',
+        'Detective Dog', 'Magician Bunny', 'Skater Boy', 'Circus Clown', 'Winter Snowman'
+    ]},
+    { id: 'fruits', name: '5. Fruits & Vegetables', count: 20, items: [
+        'Smiling Apple', 'Sweet Strawberry', 'Bunch of Bananas', 'Juicy Watermelon', 'Cute Pineapple',
+        'Happy Orange', 'Bunch of Grapes', 'Sweet Cherry', 'Ripe Mango', 'Cute Pear',
+        'Crunchy Carrot', 'Happy Tomato', 'Little Broccoli', 'Sweet Corn', 'Cute Pumpkin',
+        'Purple Eggplant', 'Red Bell Pepper', 'Cute Mushroom', 'Smiling Avocado', 'Fresh Lemon'
+    ]},
+    { id: 'nature', name: '6. Flowers & Nature', count: 20, items: [
+        'Bright Sunflower', 'Blooming Rose', 'Spring Tulip', 'Cute Daisy', 'Potted Cactus',
+        'Pine Tree in Snow', 'Rainbow & Clouds', 'Smiling Sun & Moon', 'Mushroom House', 'Lotus Flower',
+        'Cherry Blossom Branch', 'Bonsai Tree', 'Acorn & Oak Leaf', 'Dandelion', 'Hibiscus Flower',
+        'Waterfall & Hills', 'Campfire & Tent', 'Garden Watering Can', 'Butterfly on Flower', 'Cozy Treehouse'
+    ]},
+    { id: 'vehicles', name: '7. Vehicles World', count: 20, items: [
+        'Cute Toy Car', 'School Bus', 'Fire Truck', 'Police Car', 'Choo-Choo Train',
+        'Propeller Airplane', 'Space Rocket', 'Sailboat', 'Yellow Submarine', 'Helicopter',
+        'Construction Excavator', 'Farm Tractor', 'Ice Cream Truck', 'Hot Air Balloon', 'Bicycle',
+        'Scooter', 'Dump Truck', 'Ambulance', 'Race Car', 'UFO Spaceship'
+    ]},
+    { id: 'dinosaurs', name: '8. Dinosaurs World', count: 20, items: [
+        'Baby T-Rex', 'Long-Neck Brachiosaurus', 'Three-Horn Triceratops', 'Spiky Stegosaurus', 'Flying Pterodactyl',
+        'Hatching Dino Egg', 'Ankylosaurus', 'Cute Velociraptor', 'Spinosaurus', 'Parasaurolophus',
+        'Dino with Volcano', 'Skateboarding Dino', 'Party Hat Dino', 'Reading Dino', 'Sleeping Baby Dino',
+        'Plesiosaur Sea Dino', 'Diplodocus', 'Iguanodon', 'Allosaurus', 'Dino Family'
+    ]},
+    { id: 'fantasy', name: '9. Fantasy World', count: 15, items: [
+        'Magical Unicorn', 'Cute Baby Dragon', 'Flying Pegasus', 'Magic Castle', 'Crystal Ball',
+        'Treasure Chest', 'Genie Lamp', 'Phoenix Bird', 'Cute Griffin', 'Wizard Hat & Book',
+        'Potion Bottles', 'Fairy Mushroom Ring', 'Mermaid Castle', 'Cloud Kingdom', 'Star Wand'
+    ]},
+    { id: 'festivals', name: '10. Seasons & Festivals', count: 15, items: [
+        'Diwali Diya & Rangoli', 'Holi Pichkari & Colors', 'Christmas Tree & Gifts', 'Santa Claus', 'Birthday Cake',
+        'Eid Crescent & Lantern', 'Kite Flying (Makar Sankranti)', 'Halloween Pumpkin', 'Easter Bunny & Eggs', 'Rakhi & Sweets',
+        'Spring Picnic Basket', 'Summer Ice Cream', 'Monsoon Umbrella & Frogs', 'Autumn Leaves', 'New Year Fireworks'
+    ]}
+];
+
+// सभी 200 Levels की सूची तैयार करना
+const LEVELS = [];
+let globalId = 1;
+CATEGORIES.forEach(cat => {
+    for (let i = 0; i < cat.count; i++) {
+        LEVELS.push({
+            id: globalId++,
+            categoryId: cat.id,
+            categoryName: cat.name,
+            title: cat.items[i] || `${cat.name} #${i + 1}`,
+            localIndex: i
+        });
+    }
+});
+
+// ==========================================
+// 2. PROCEDURAL CUTE CARTOON SVG GENERATOR
+// (आपके Reference Images जैसी Thick Black Outlines & Enclosed Regions)
+// ==========================================
+const COLOR_THEMES = [
+    ['#FF9F43', '#54A0FF', '#FF6B6B', '#1DD1A1', '#FECA57', '#A29BFE'],
+    ['#FF7675', '#74B9FF', '#55EFC4', '#FFEAA7', '#FD79A8', '#81ECEC'],
+    ['#E17055', '#0984E3', '#00B894', '#FDCB6E', '#6C5CE7', '#FAB1A0'],
+    ['#FF5252', '#448AFF', '#69F0AE', '#FFD740', '#E040FB', '#40C4FF']
+];
+
+function generateLevelArt(level) {
+    const id = level.id;
+    const cat = level.categoryId;
+    const idx = level.localIndex;
+    const theme = COLOR_THEMES[id % COLOR_THEMES.length];
+    
+    // हर Level के लिए एक अद्वितीय रंग मैप और वेक्टर संरचना
+    const regions = [];
+    const addRegion = (regionId, tag, attrs, defaultColor) => {
+        regions.push({ id: regionId, tag, attrs, color: defaultColor });
+    };
+
+    // मोटी और साफ कार्टून आउटलाइन शैली (Reference Image के अनुरूप)
+    const strokeStyle = `stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"`;
+
+    // बैकग्राउंड सजावट (हल्के Enclosed तत्व जो हर लेवल में बदलते हैं)
+    const bgVariant = id % 5;
+    if (bgVariant === 0) {
+        // स्नोबॉल्स / बुलबुले (Reference Image 1 & 3 जैसा)
+        addRegion('bg_1', 'circle', `cx="75" cy="95" r="18"`, '#E0F7FA');
+        addRegion('bg_2', 'circle', `cx="425" cy="110" r="22"`, '#E0F7FA');
+        addRegion('bg_3', 'circle', `cx="85" cy="400" r="15"`, '#B2EBF2');
+    } else if (bgVariant === 1) {
+        // सितारे / फूल
+        addRegion('bg_1', 'polygon', `points="80,60 88,80 110,80 92,92 98,112 80,100 62,112 68,92 50,80 72,80"`, theme[4]);
+        addRegion('bg_2', 'polygon', `points="420,70 428,90 450,90 432,102 438,122 420,110 402,122 408,102 390,90 412,90"`, theme[4]);
+    } else if (bgVariant === 2) {
+        // बादल और पहाड़ी
+        addRegion('bg_ground', 'path', `d="M 20 430 Q 250 380 480 430 L 480 480 L 20 480 Z"`, '#A3E4D7');
+        addRegion('bg_cloud', 'path', `d="M 60 100 Q 60 75 85 75 Q 100 60 120 75 Q 145 75 145 100 Z"`, '#D6EAF8');
+    } else if (bgVariant === 3) {
+        // दिल के आकार
+        addRegion('bg_1', 'path', `d="M 85 110 C 60 85, 60 55, 85 70 C 110 55, 110 85, 85 110 Z"`, theme[2]);
+        addRegion('bg_2', 'path', `d="M 415 110 C 390 85, 390 55, 415 70 C 440 55, 440 85, 415 110 Z"`, theme[2]);
+    } else {
+        // जमीन की रेखा
+        addRegion('bg_ground', 'ellipse', `cx="250" cy="445" rx="200" ry="25"`, '#C8E6C9');
+    }
+
+    // श्रेणी (Category) के आधार पर मुख्य अद्वितीय चित्र निर्माण
+    if (cat === 'animals' || cat === 'birds' || cat === 'dinosaurs' || cat === 'fantasy') {
+        buildCharacterCreature(addRegion, cat, idx, theme);
+    } else if (cat === 'sea') {
+        buildSeaCreature(addRegion, idx, theme);
+    } else if (cat === 'cartoon') {
+        buildCartoonHero(addRegion, idx, theme);
+    } else if (cat === 'fruits' || cat === 'nature') {
+        buildNatureOrFruit(addRegion, cat, idx, theme);
+    } else if (cat === 'vehicles') {
+        buildVehicle(addRegion, idx, theme);
+    } else if (cat === 'festivals') {
+        buildFestivalItem(addRegion, idx, theme);
+    }
+
+    // उपयोग किए गए अनोखे रंगों की सूची निकालें (Automatic Palette के लिए)
+    const uniqueColors = [...new Set(regions.map(r => r.color))];
+
+    // A. Reference SVG (पहले से रंगा हुआ)
+    const refSvg = buildSvgString(regions, strokeStyle, true);
+    // B. Outline SVG (रंग भरने के लिए सफेद और इंटरैक्टिव)
+    const outlineSvg = buildSvgString(regions, strokeStyle, false);
+
+    return { refSvg, outlineSvg, palette: uniqueColors, regions };
+}
+
+function buildSvgString(regions, strokeStyle, isColored) {
+    let elements = `<rect x="0" y="0" width="500" height="500" fill="#FFFFFF"/>`;
+    
+    regions.forEach(reg => {
+        if (reg.tag === 'decor') {
+            // चेहरे की आंखें, नाक, मुस्कान (जो काले रंग में फिक्स रहेंगी)
+            elements += reg.attrs;
+        } else {
+            const fill = isColored ? reg.color : '#FFFFFF';
+            const cls = isColored ? '' : 'class="colorable"';
+            elements += `<${reg.tag} id="${reg.id}" ${cls} ${reg.attrs} fill="${fill}" ${strokeStyle} />`;
+        }
+    });
+
+    return `<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">${elements}</svg>`;
+}
+
+// ==========================================
+// 3. CATEGORY-SPECIFIC VECTOR BUILDERS
+// ==========================================
+
+function buildCharacterCreature(add, cat, idx, theme) {
+    const bodyColor = theme[0];
+    const bellyColor = theme[4];
+    const accColor = theme[1];
+    const secondaryColor = theme[2];
+
+    // पूंछ या पंख (पीछे का हिस्सा)
+    if (cat === 'birds' || (cat === 'fantasy' && idx % 2 === 1)) {
+        add('wing_l', 'ellipse', `cx="145" cy="295" rx="45" ry="28" transform="rotate(-25 145 295)"`, accColor);
+        add('wing_r', 'ellipse', `cx="355" cy="295" rx="45" ry="28" transform="rotate(25 355 295)"`, accColor);
+    } else if (cat === 'dinosaurs') {
+        add('dino_tail', 'path', `d="M 310 350 Q 430 360 445 290 Q 380 315 310 310 Z"`, bodyColor);
+        // पीठ के कांटे (Spikes)
+        add('spike_1', 'polygon', `points="230,130 250,95 270,130"`, secondaryColor);
+        add('spike_2', 'polygon', `points="350,320 375,295 385,330"`, secondaryColor);
+    } else {
+        // प्यारी मुड़ी हुई पूंछ (Reference Image 1 & 3 जैसा)
+        add('tail', 'path', `d="M 320 360 C 400 360, 420 280, 380 270 C 350 265, 360 325, 315 330 Z"`, bodyColor);
+    }
+
+    // पैर (Boots / Feet)
+    add('foot_l', 'ellipse', `cx="195" cy="415" rx="38" ry="24"`, accColor);
+    add('foot_r', 'ellipse', `cx="305" cy="415" rx="38" ry="24"`, accColor);
+
+    // शरीर (Body)
+    add('body', 'path', `d="M 165 260 C 145 360, 165 405, 250 405 C 335 405, 355 360, 335 260 Z"`, bodyColor);
+    // पेट का घेरा (Belly Patch)
+    add('belly', 'ellipse', `cx="250" cy="335" rx="55" ry="52"`, bellyColor);
+
+    // कान या सींग (Ears / Horns)
+    const earType = idx % 4;
+    if (cat === 'birds') {
+        add('crest', 'path', `d="M 235 125 Q 250 85 265 125 Z"`, secondaryColor);
+    } else if (earType === 0) {
+        // बिल्ली/लोमड़ी के त्रिकोणीय कान (Reference Image जैसा)
+        add('ear_l', 'path', `d="M 155 170 L 145 95 L 210 135 Z"`, bodyColor);
+        add('ear_r', 'path', `d="M 345 170 L 355 95 L 290 135 Z"`, bodyColor);
+    } else if (earType === 1) {
+        // लंबे खरगोश के कान
+        add('ear_l', 'ellipse', `cx="195" cy="95" rx="22" ry="55" transform="rotate(-12 195 95)"`, bodyColor);
+        add('ear_r', 'ellipse', `cx="305" cy="95" rx="22" ry="55" transform="rotate(12 305 95)"`, bodyColor);
+    } else if (earType === 2) {
+        // गोल भालू/पांडा के कान
+        add('ear_l', 'circle', `cx="165" cy="125" r="30"`, accColor);
+        add('ear_r', 'circle', `cx="335" cy="125" r="30"`, accColor);
+    } else {
+        // यूनिकॉर्न / ड्रैगन सींग
+        add('horn', 'polygon', `points="235,125 250,65 265,125"`, theme[4]);
+        add('ear_l', 'ellipse', `cx="165" cy="135" rx="28" ry="20"`, bodyColor);
+        add('ear_r', 'ellipse', `cx="335" cy="135" rx="28" ry="20"`, bodyColor);
+    }
+
+    // सिर (Cute Round Cartoon Head)
+    add('head', 'ellipse', `cx="250" cy="195" rx="105" ry="82"`, bodyColor);
+
+    // टोपी या स्कार्फ (Reference Image 1 की तरह)
+    if (idx % 3 === 0) {
+        // विंटर स्कार्फ
+        add('scarf', 'rect', `x="175" y="258" width="150" height="26" rx="12"`, secondaryColor);
+        add('scarf_end', 'rect', `x="285" y="280" width="32" height="55" rx="8"`, secondaryColor);
+    } else if (idx % 3 === 1) {
+        // पार्टी / विंटर हैट
+        add('hat', 'path', `d="M 185 125 Q 250 55 315 125 Z"`, secondaryColor);
+        add('pompom', 'circle', `cx="250" cy="65" r="18"`, bellyColor);
+    }
+
+    // हाथ और पकड़ी हुई वस्तु (जैसे Snowball, Carrot, Star)
+    add('arm_l', 'ellipse', `cx="155" cy="305" rx="24" ry="38" transform="rotate(20 155 305)"`, bodyColor);
+    add('arm_r', 'ellipse', `cx="345" cy="305" rx="24" ry="38" transform="rotate(-20 345 305)"`, bodyColor);
+
+    if (idx % 2 === 0) {
+        // हाथ में बड़ा स्नोबॉल या गेंद (Reference Image 1 जैसा)
+        add('prop_ball', 'circle', `cx="115" cy="275" r="48"`, '#E3F2FD');
+    }
+
+    // चेहरा (आंखें, चोंच/नाक, प्यारी मुस्कान)
+    if (cat === 'birds') {
+        add('beak', 'polygon', `points="232,205 268,205 250,232"`, '#FFA502');
+    } else {
+        add('nose', 'ellipse', `cx="250" cy="205" rx="12" ry="8"`, '#FF6B81');
+    }
+    add('face_decor', 'decor', `
+        <circle cx="205" cy="185" r="14" fill="#111111"/>
+        <circle cx="209" cy="181" r="5" fill="#FFFFFF"/>
+        <circle cx="295" cy="185" r="14" fill="#111111"/>
+        <circle cx="299" cy="181" r="5" fill="#FFFFFF"/>
+        <path d="M 230 222 Q 250 242 270 222" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    `, '#111111');
+}
+
+function buildSeaCreature(add, idx, theme) {
+    const mainC = theme[1];
+    const subC = theme[4];
+    const accentC = theme[2];
+
+    if (idx % 3 === 0) {
+        // मछली / व्हेल / डॉल्फिन
+        add('fin_top', 'path', `d="M 220 160 Q 250 100 285 160 Z"`, accentC);
+        add('tail_fin', 'polygon', `points="370,250 445,190 445,310"`, accentC);
+        add('fish_body', 'ellipse', `cx="235" cy="250" rx="145" ry="95"`, mainC);
+        add('fish_belly', 'path', `d="M 110 270 Q 235 340 360 270 Q 235 310 110 270 Z"`, subC);
+        add('fin_side', 'ellipse', `cx="245" cy="275" rx="35" ry="20"`, accentC);
+    } else if (idx % 3 === 1) {
+        // ऑक्टोपस / जेलीफ़िश
+        for (let t = 0; t < 4; t++) {
+            const x = 145 + t * 70;
+            add(`tentacle_${t}`, 'path', `d="M ${x} 280 Q ${x-20} 360 ${x+15} 410 Q ${x+35} 360 ${x+20} 280 Z"`, accentC);
+        }
+        add('octo_head', 'circle', `cx="250" cy="215" r="105"`, mainC);
+        add('spot_1', 'circle', `cx="190" cy="170" r="16"`, subC);
+        add('spot_2', 'circle', `cx="310" cy="170" r="16"`, subC);
+    } else {
+        // समुद्री कछुआ / केकड़ा
+        add('leg_1', 'ellipse', `cx="130" cy="260" rx="45" ry="22"`, subC);
+        add('leg_2', 'ellipse', `cx="370" cy="260" rx="45" ry="22"`, subC);
+        add('leg_3', 'ellipse', `cx="150" cy="350" rx="40" ry="20"`, subC);
+        add('leg_4', 'ellipse', `cx="350" cy="350" rx="40" ry="20"`, subC);
+        add('shell', 'circle', `cx="250" cy="285" r="100"`, mainC);
+        add('shell_inner', 'polygon', `points="250,215 310,255 290,325 210,325 190,255"`, accentC);
+        add('turtle_head', 'circle', `cx="250" cy="155" r="45"`, subC);
+    }
+
+    // प्यारी कार्टून आंखें
+    add('sea_face', 'decor', `
+        <circle cx="215" cy="210" r="13" fill="#111111"/>
+        <circle cx="219" cy="206" r="4" fill="#FFFFFF"/>
+        <circle cx="285" cy="210" r="13" fill="#111111"/>
+        <circle cx="289" cy="206" r="4" fill="#FFFFFF"/>
+        <path d="M 235 238 Q 250 255 265 238" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    `, '#111111');
+}
+
+function buildCartoonHero(add, idx, theme) {
+    // प्यारा कार्टून कैरेक्टर (Astronaut, Robot, Kid, Snowman)
+    add('shoe_l', 'rect', `x="175" y="395" width="55" height="32" rx="12"`, theme[2]);
+    add('shoe_r', 'rect', `x="270" y="395" width="55" height="32" rx="12"`, theme[2]);
+    add('outfit', 'rect', `x="175" y="255" width="150" height="145" rx="30"`, theme[1]);
+    add('badge', 'circle', `cx="250" cy="315" r="28"`, theme[4]);
+    add('hand_l', 'circle', `cx="145" cy="305" r="24"`, theme[0]);
+    add('hand_r', 'circle', `cx="355" cy="305" r="24"`, theme[0]);
+    
+    if (idx % 2 === 0) {
+        // गोल कार्टून सिर + टोपी/हेलमेट
+        add('helmet', 'circle', `cx="250" cy="175" r="95"`, '#E3F2FD');
+        add('face', 'circle', `cx="250" cy="180" r="72"`, '#FFEAA7');
+    } else {
+        // क्यूट रोबोट / स्क्वायर हेड
+        add('antenna', 'circle', `cx="250" cy="65" r="16"`, theme[2]);
+        add('robot_head', 'rect', `x="165" y="95" width="170" height="145" rx="35"`, theme[0]);
+        add('visor', 'rect', `x="190" y="130" width="120" height="65" rx="15"`, '#FFFFFF');
+    }
+
+    add('hero_eyes', 'decor', `
+        <circle cx="220" cy="165" r="12" fill="#111111"/>
+        <circle cx="280" cy="165" r="12" fill="#111111"/>
+        <path d="M 232 195 Q 250 212 268 195" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    `, '#111111');
+}
+
+function buildNatureOrFruit(add, cat, idx, theme) {
+    if (cat === 'fruits') {
+        const fruitType = idx % 4;
+        add('leaf', 'ellipse', `cx="285" cy="95" rx="38" ry="18" transform="rotate(-25 285 95)"`, '#2ECC71');
+        add('stem', 'rect', `x="242" y="75" width="16" height="45" rx="6"`, '#8D6E63');
+
+        if (fruitType === 0) {
+            // सेब / संतरा / टमाटर
+            add('fruit_body', 'circle', `cx="250" cy="265" r="135"`, theme[2]);
+        } else if (fruitType === 1) {
+            // स्ट्रॉबेरी / गाजर / आम
+            add('fruit_body', 'path', `d="M 140 160 Q 250 120 360 160 Q 340 360 250 415 Q 160 360 140 160 Z"`, theme[0]);
+        } else if (fruitType === 2) {
+            // तरबूज की फांक
+            add('rind', 'path', `d="M 80 220 A 170 170 0 0 0 420 220 Z"`, '#2ECC71');
+            add('flesh', 'path', `d="M 105 220 A 145 145 0 0 0 395 220 Z"`, '#FF5252');
+        } else {
+            // अंगूर का गुच्छा
+            const coords = [[210,180],[290,180],[180,245],[250,245],[320,245],[215,310],[285,310],[250,370]];
+            coords.forEach((c, i) => add(`grape_${i}`, 'circle', `cx="${c[0]}" cy="${c[1]}" r="42"`, theme[5]));
+        }
+    } else {
+        // फूल और प्रकृति
+        add('pot_stem', 'rect', `x="238" y="260" width="24" height="150"`, '#2ECC71');
+        add('leaf_l', 'ellipse', `cx="190" cy="330" rx="45" ry="20" transform="rotate(-20 190 330)"`, '#27AE60');
+        add('leaf_r', 'ellipse', `cx="310" cy="330" rx="45" ry="20" transform="rotate(20 310 330)"`, '#27AE60');
+        
+        // फूल की पंखुड़ियां
+        for (let p = 0; p < 6; p++) {
+            const angle = p * 60;
+            add(`petal_${p}`, 'circle', `cx="250" cy="130" r="42" transform="rotate(${angle} 250 205)"`, theme[p % theme.length]);
+        }
+        add('flower_center', 'circle', `cx="250" cy="205" r="55"`, '#FECA57');
+    }
+
+    // प्यारा मुस्कुराता चेहरा (Kawaii Style)
+    add('kawaii_face', 'decor', `
+        <circle cx="222" cy="255" r="11" fill="#111111"/>
+        <circle cx="278" cy="255" r="11" fill="#111111"/>
+        <path d="M 235 278 Q 250 295 265 278" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round"/>
+    `, '#111111');
+}
+
+function buildVehicle(add, idx, theme) {
+    const bodyC = theme[1];
+    const roofC = theme[4];
+    const wheelC = '#576574';
+
+    if (idx % 3 === 0) {
+        // प्यारी कार / बस / ट्रक
+        add('cabin', 'path', `d="M 140 230 L 180 145 L 320 145 L 360 230 Z"`, roofC);
+        add('window_l', 'polygon', `points="188,160 242,160 242,220 160,220"`, '#D6EAF8');
+        add('window_r', 'polygon', `points="258,160 312,160 340,220 258,220"`, '#D6EAF8');
+        add('car_body', 'rect', `x="85" y="225" width="330" height="105" rx="30"`, bodyC);
+        add('wheel_l', 'circle', `cx="165" cy="335" r="45"`, wheelC);
+        add('wheel_l_in', 'circle', `cx="165" cy="335" r="20"`, '#FFFFFF');
+        add('wheel_r', 'circle', `cx="335" cy="335" r="45"`, wheelC);
+        add('wheel_r_in', 'circle', `cx="335" cy="335" r="20"`, '#FFFFFF');
+    } else if (idx % 3 === 1) {
+        // स्पेस रॉकेट / हवाई जहाज
+        add('fin_l', 'polygon', `points="180,290 120,375 190,360"`, theme[2]);
+        add('fin_r', 'polygon', `points="320,290 380,375 310,360"`, theme[2]);
+        add('rocket_body', 'path', `d="M 250 75 C 325 160, 325 310, 300 375 L 200 375 C 175 310, 175 160, 250 75 Z"`, bodyC);
+        add('porthole', 'circle', `cx="250" cy="215" r="42"`, '#D6EAF8');
+        add('flame', 'path', `d="M 215 375 Q 250 455 285 375 Z"`, '#FF9F43');
+    } else {
+        // नाव / सबमरीन
+        add('sail', 'polygon', `points="250,95 365,245 250,245"`, roofC);
+        add('sail_2', 'polygon', `points="235,120 145,245 235,245"`, theme[2]);
+        add('boat_hull', 'path', `d="M 90 260 L 410 260 L 365 355 L 135 355 Z"`, bodyC);
+        add('water_wave', 'path', `d="M 60 365 Q 155 340 250 365 T 440 365 L 440 410 L 60 410 Z"`, '#48DBFB');
+    }
+}
+
+function buildFestivalItem(add, idx, theme) {
+    if (idx % 3 === 0) {
+        // दिवाली दीया / लालटेन
+        add('flame_outer', 'path', `d="M 250 95 C 295 165, 295 215, 250 235 C 205 215, 205 165, 250 95 Z"`, '#FF9F43');
+        add('flame_inner', 'path', `d="M 250 145 C 272 180, 272 205, 250 220 C 228 205, 228 180, 250 145 Z"`, '#FECA57');
+        add('diya_bowl', 'path', `d="M 110 245 Q 250 275 390 245 Q 360 365 250 365 Q 140 365 110 245 Z"`, theme[2]);
+        add('diya_band', 'rect', `x="155" y="285" width="190" height="25" rx="10"`, theme[4]);
+    } else if (idx % 3 === 1) {
+        // क्रिसमस ट्री / उपहार
+        add('star_top', 'polygon', `points="250,65 262,92 292,92 268,110 276,138 250,120 224,138 232,110 208,92 238,92"`, '#FECA57');
+        add('tree_1', 'polygon', `points="250,115 170,210 330,210"`, '#2ECC71');
+        add('tree_2', 'polygon', `points="250,175 140,290 360,290"`, '#27AE60');
+        add('tree_3', 'polygon', `points="250,245 110,375 390,375"`, '#2ECC71');
+        add('trunk', 'rect', `x="225" y="375" width="50" height="55"`, '#8D6E63');
+    } else {
+        // जन्मदिन का केक (Birthday Cake)
+        add('candle', 'rect', `x="240" y="120" width="20" height="55"`, theme[1]);
+        add('candle_flame', 'ellipse', `cx="250" cy="98" rx="12" ry="20"`, '#FF9F43');
+        add('cake_top', 'rect', `x="160" y="175" width="180" height="85" rx="15"`, theme[2]);
+        add('cake_bottom', 'rect', `x="115" y="260" width="270" height="110" rx="20"`, theme[4]);
+    }
+}
+
+// ==========================================
+// 4. APPLICATION STATE & INTERACTIVE ENGINE
+// ==========================================
+let currentLevel = LEVELS[0];
+let activeCategory = 'all';
+let selectedColor = '#FF6B6B';
+let currentTool = 'fill'; // 'fill' or 'brush'
+let undoStack = [];
+let redoStack = [];
+let savedProgress = JSON.parse(localStorage.getItem('herry_colour_world_v1') || '{}');
+
+// DOM Elements
+const levelSelectView = document.getElementById('level-select-view');
+const coloringView = document.getElementById('coloring-view');
+const categoryTabsEl = document.getElementById('category-tabs');
+const levelsGridEl = document.getElementById('levels-grid');
+const brushCanvas = document.getElementById('brush-canvas');
+const ctx = brushCanvas.getContext('2d');
+
+// आरंभ करें (Initialize)
+function init() {
+    renderCategoryTabs();
+    renderLevelsGrid();
+    updateProgressHeader();
+    setupEventListeners();
+}
+
+function updateProgressHeader() {
+    const completedCount = Object.keys(savedProgress).length;
+    document.getElementById('overall-progress').textContent = `Completed: ${completedCount} / 200`;
+}
+
+function renderCategoryTabs() {
+    let html = `<button class="cat-tab active" data-cat="all">सभी (200)</button>`;
+    CATEGORIES.forEach(c => {
+        html += `<button class="cat-tab" data-cat="${c.id}">${c.name} (${c.count})</button>`;
+    });
+    categoryTabsEl.innerHTML = html;
+
+    categoryTabsEl.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            categoryTabsEl.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.dataset.cat;
+            renderLevelsGrid();
+        });
+    });
+}
+
+function renderLevelsGrid() {
+    const filtered = activeCategory === 'all' 
+        ? LEVELS 
+        : LEVELS.filter(l => l.categoryId === activeCategory);
+
+    levelsGridEl.innerHTML = '';
+    filtered.forEach(lvl => {
+        const isDone = !!savedProgress[lvl.id];
+        const art = generateLevelArt(lvl);
+
+        const card = document.createElement('div');
+        card.className = `level-card ${isDone ? 'completed' : ''}`;
+        card.innerHTML = `
+            <span class="status-badge">${isDone ? '✅' : '🎨'}</span>
+            <div class="thumb">${isDone ? art.refSvg : art.outlineSvg}</div>
+            <div class="lvl-num">Level ${lvl.id}</div>
+            <div class="lvl-name">${lvl.title}</div>
+        `;
+        card.addEventListener('click', () => openLevel(lvl.id));
+        levelsGridEl.appendChild(card);
+    });
+}
+
+// ==========================================
+// 5. LEVEL WORKSPACE & COLORING LOGIC
+// ==========================================
+function openLevel(levelId) {
+    currentLevel = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+    const art = generateLevelArt(currentLevel);
+
+    // स्क्रीन बदलें
+    levelSelectView.classList.remove('active');
+    coloringView.classList.add('active');
+
+    // शीर्षक अपडेट करें
+    document.getElementById('current-level-title').textContent = `Level ${currentLevel.id}: ${currentLevel.title}`;
+    document.getElementById('current-category-badge').textContent = currentLevel.categoryName;
+
+    // A. Small Reference Image लोड करें
+    document.getElementById('reference-svg-container').innerHTML = art.refSvg;
+
+    // B. Large Coloring Image लोड करें
+    const mainSvgContainer = document.getElementById('main-svg-container');
+    mainSvgContainer.innerHTML = art.outlineSvg;
+
+    // Brush Canvas साफ़ करें
+    ctx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
+
+    // Reference Image से Automatic Colour Palette बनाएं
+    renderPalette(art.palette);
+
+    // यदि पहले से सेव किया गया डेटा है तो लोड करें
+    undoStack = [];
+    redoStack = [];
+    loadSavedLevelState(currentLevel.id);
+
+    // SVG Regions पर Tap-to-Fill इवेंट जोड़ें
+    attachSvgFillEvents();
+    saveSnapshot();
+}
+
+function renderPalette(colors) {
+    const paletteEl = document.getElementById('color-palette');
+    // Reference रंगों के साथ कुछ अतिरिक्त मूल रंग भी जोड़ें
+    const fullPalette = [...new Set([...colors, '#FFFFFF', '#FF6B6B', '#4ECDC4', '#FFE66D', '#A29BFE'])];
+    
+    paletteEl.innerHTML = '';
+    fullPalette.forEach((hex, index) => {
+        const swatch = document.createElement('div');
+        swatch.className = `color-swatch ${index === 0 ? 'active' : ''}`;
+        swatch.style.backgroundColor = hex;
+        if (index === 0) selectedColor = hex;
+
+        swatch.addEventListener('click', () => {
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            swatch.classList.add('active');
+            selectedColor = hex;
+        });
+        paletteEl.appendChild(swatch);
+    });
+}
+
+function attachSvgFillEvents() {
+    const regions = document.querySelectorAll('#main-svg-container .colorable');
+    regions.forEach(region => {
+        region.addEventListener('click', () => {
+            if (currentTool !== 'fill') return;
+            region.setAttribute('fill', selectedColor);
+            saveSnapshot();
+        });
+    });
+}
+
+// ==========================================
+// 6. BRUSH TOOL, UNDO/REDO & SAVE/DOWNLOAD
+// ==========================================
+let isDrawing = false;
+
+brushCanvas.addEventListener('pointerdown', (e) => {
+    if (currentTool !== 'brush') return;
+    isDrawing = true;
+    const rect = brushCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (brushCanvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (brushCanvas.height / rect.height);
+    
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.strokeStyle = selectedColor;
+    ctx.lineWidth = document.getElementById('brush-size').value;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+});
+
+brushCanvas.addEventListener('pointermove', (e) => {
+    if (!isDrawing || currentTool !== 'brush') return;
+    const rect = brushCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (brushCanvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (brushCanvas.height / rect.height);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+});
+
+window.addEventListener('pointerup', () => {
+    if (isDrawing) {
+        isDrawing = false;
+        saveSnapshot();
+    }
+});
+
+// Undo / Redo State Management
+function saveSnapshot() {
+    const regionColors = {};
+    document.querySelectorAll('#main-svg-container .colorable').forEach(el => {
+        regionColors[el.id] = el.getAttribute('fill');
+    });
+    const brushData = brushCanvas.toDataURL();
+    
+    undoStack.push({ regionColors, brushData });
+    if (undoStack.length > 25) undoStack.shift();
+    redoStack = [];
+}
+
+function applySnapshot(snap) {
+    if (!snap) return;
+    Object.entries(snap.regionColors).forEach(([id, color]) => {
+        const el = document.getElementById(id);
+        if (el) el.setAttribute('fill', color);
+    });
+    const img = new Image();
+    img.onload = () => {
+        ctx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
+        ctx.drawImage(img, 0, 0);
+    };
+    img.src = snap.brushData;
+}
+
+function setupEventListeners() {
+    document.getElementById('btn-home').addEventListener('click', () => {
+        coloringView.classList.remove('active');
+        levelSelectView.classList.add('active');
+        renderLevelsGrid();
+        updateProgressHeader();
+    });
+
+    // Tools Switch
+    const btnFill = document.getElementById('tool-fill');
+    const btnBrush = document.getElementById('tool-brush');
+
+    btnFill.addEventListener('click', () => {
+        currentTool = 'fill';
+        btnFill.classList.add('active');
+        btnBrush.classList.remove('active');
+        brushCanvas.classList.remove('active-brush');
+    });
+
+    btnBrush.addEventListener('click', () => {
+        currentTool = 'brush';
+        btnBrush.classList.add('active');
+        btnFill.classList.remove('active');
+        brushCanvas.classList.add('active-brush');
+    });
+
+    // Custom Color Picker
+    document.getElementById('custom-color-picker').addEventListener('input', (e) => {
+        selectedColor = e.target.value;
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    });
+
+    // Undo
+    document.getElementById('btn-undo').addEventListener('click', () => {
+        if (undoStack.length > 1) {
+            redoStack.push(undoStack.pop());
+            applySnapshot(undoStack[undoStack.length - 1]);
+        }
+    });
+
+    // Redo
+    document.getElementById('btn-redo').addEventListener('click', () => {
+        if (redoStack.length > 0) {
+            const next = redoStack.pop();
+            undoStack.push(next);
+            applySnapshot(next);
+        }
+    });
+
+    // Reset
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        document.querySelectorAll('#main-svg-container .colorable').forEach(el => {
+            el.setAttribute('fill', '#FFFFFF');
+        });
+        ctx.clearRect(0, 0, brushCanvas.width, brushCanvas.height);
+        saveSnapshot();
+        showToast('चित्र रीसेट कर दिया गया!');
+    });
+
+    // Save Progress
+    document.getElementById('btn-save').addEventListener('click', () => {
+        const currentSnap = undoStack[undoStack.length - 1];
+        savedProgress[currentLevel.id] = currentSnap;
+        localStorage.setItem('herry_colour_world_v1', JSON.stringify(savedProgress));
+        updateProgressHeader();
+        showToast(`Level ${currentLevel.id} सुरक्षित (Saved) हो गया!`);
+    });
+
+    // PNG Download (SVG + Brush दोनों को मिलाकर हाई-क्वालिटी PNG डाउनलोड)
+    document.getElementById('btn-download').addEventListener('click', downloadCombinedPNG);
+
+    // Next & Prev Levels
+    document.getElementById('btn-prev-level').addEventListener('click', () => {
+        if (currentLevel.id > 1) openLevel(currentLevel.id - 1);
+    });
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+        if (currentLevel.id < 200) openLevel(currentLevel.id + 1);
+    });
+}
+
+function loadSavedLevelState(levelId) {
+    if (savedProgress[levelId]) {
+        applySnapshot(savedProgress[levelId]);
+    }
+}
+
+function downloadCombinedPNG() {
+    const svgEl = document.querySelector('#main-svg-container svg');
+    const svgData = new XMLSerializer().serializeToString(svgEl);
+    const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = 1000;
+    exportCanvas.height = 1000;
+    const exCtx = exportCanvas.getContext('2d');
+
+    const img = new Image();
+    img.onload = () => {
+        exCtx.fillStyle = '#FFFFFF';
+        exCtx.fillRect(0, 0, 1000, 1000);
+        exCtx.drawImage(img, 0, 0, 1000, 1000);
+        exCtx.drawImage(brushCanvas, 0, 0, 1000, 1000);
+        URL.revokeObjectURL(url);
+
+        const link = document.createElement('a');
+        link.download = `Herry-Colour-World-Level-${currentLevel.id}.png`;
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG इमेज डाउनलोड हो गई!');
+    };
+    img.src = url;
+}
+
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Start App
+init();

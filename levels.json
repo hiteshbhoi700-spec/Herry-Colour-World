@@ -1,0 +1,66 @@
+{
+  "categories": [
+    {
+      "id": "animals",
+      "name": "Animals World"
+    },
+    {
+      "id": "birds",
+      "name": "Birds World"
+    },
+    {
+      "id": "sea",
+      "name": "Sea Animals"
+    },
+    {
+      "id": "cartoon",
+      "name": "Cartoon Characters"
+    },
+    {
+      "id": "fruits",
+      "name": "Fruits & Vegetables"
+    },
+    {
+      "id": "nature",
+      "name": "Flowers & Nature"
+    },
+    {
+      "id": "vehicles",
+      "name": "Vehicles World"
+    },
+    {
+      "id": "dinosaurs",
+      "name": "Dinosaurs World"
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy World"
+    },
+    {
+      "id": "festivals",
+      "name": "Seasons & Festivals"
+    }
+  ],
+  "levels": [
+    {
+      "image": "santa-gift-chest.jpg",
+      "title": "Santa & Gift Chest",
+      "category": "festivals"
+    },
+    {
+      "image": "baby-reindeer.jpg",
+      "title": "Cute Reindeer",
+      "category": "festivals"
+    },
+    {
+      "image": "christmas-elf-teddy.jpg",
+      "title": "Elf & Teddy Bear",
+      "category": "festivals"
+    },
+    {
+      "image": "santa-reindeer-house.jpg",
+      "title": "Santa, Reindeer & House",
+      "category": "festivals"
+    }
+  ]
+}

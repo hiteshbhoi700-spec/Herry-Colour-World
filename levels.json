@@ -1,6 +1,10 @@
 {
   "categories": [
     {
+      "id": "general",
+      "name": "Colouring Pictures"
+    },
+    {
       "id": "animals",
       "name": "Animals World"
     },
@@ -43,24 +47,174 @@
   ],
   "levels": [
     {
-      "image": "santa-gift-chest.jpg",
+      "image": "IMG_20261208_101346.jpg",
       "title": "Santa & Gift Chest",
       "category": "festivals"
     },
     {
-      "image": "baby-reindeer.jpg",
+      "image": "IMG_20261208_101402.jpg",
       "title": "Cute Reindeer",
       "category": "festivals"
     },
     {
-      "image": "christmas-elf-teddy.jpg",
+      "image": "IMG_20261208_101414.jpg",
       "title": "Elf & Teddy Bear",
       "category": "festivals"
     },
     {
-      "image": "santa-reindeer-house.jpg",
+      "image": "IMG_20261208_101431.jpg",
       "title": "Santa, Reindeer & House",
       "category": "festivals"
+    },
+    {
+      "image": "IMG_20261210_065611.jpg",
+      "title": "Picture 1",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065636.jpg",
+      "title": "Picture 2",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065658.jpg",
+      "title": "Picture 3",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065718.jpg",
+      "title": "Picture 4",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065739.jpg",
+      "title": "Picture 5",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065808.jpg",
+      "title": "Picture 6",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065833.jpg",
+      "title": "Picture 7",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065920.jpg",
+      "title": "Picture 8",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_065942.jpg",
+      "title": "Picture 9",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071439.jpg",
+      "title": "Picture 10",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071506.jpg",
+      "title": "Picture 11",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071526.jpg",
+      "title": "Picture 12",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071547.jpg",
+      "title": "Picture 13",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071618.jpg",
+      "title": "Picture 14",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071657.jpg",
+      "title": "Picture 15",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071724.jpg",
+      "title": "Picture 16",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071744.jpg",
+      "title": "Picture 17",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071804.jpg",
+      "title": "Picture 18",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071824.jpg",
+      "title": "Picture 19",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071854.jpg",
+      "title": "Picture 20",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_071917.jpg",
+      "title": "Picture 21",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072059.jpg",
+      "title": "Picture 22",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072541.jpg",
+      "title": "Picture 23",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072603.jpg",
+      "title": "Picture 24",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072628.jpg",
+      "title": "Picture 25",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072651.jpg",
+      "title": "Picture 26",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072714.jpg",
+      "title": "Picture 27",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072736.jpg",
+      "title": "Picture 28",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072803.jpg",
+      "title": "Picture 29",
+      "category": "general"
+    },
+    {
+      "image": "IMG_20261210_072837.jpg",
+      "title": "Picture 30",
+      "category": "general"
     }
   ]
 }
